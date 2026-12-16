@@ -1,16 +1,31 @@
-# Anforderungen an die KI-Anbindung
+# KI-Anbindung des SMiLeH Modul-Checks
 
-## 1. Diktat und sprachliche Glättung
-Alle Freitextfelder (Lehrkontext einschließlich optionaler Ergänzung, Anwendungsidee, Erläuterungen T1–T5) sollen diktierbar sein. Bestehende Browser-Spracherkennung kann genutzt oder durch einen freigegebenen Transkriptionsdienst ersetzt werden. KI glättet ausschließlich sprachlich, ohne neue Sachverhalte hinzuzufügen oder Antworten zu bewerten. Original und Vorschlag sollen überprüfbar sein; Übernahme erst nach Bestätigung. Keine inhaltliche KI-Beratung während T1–T5.
+Stand: 15.12.2026. Diese Anforderungen ersetzen für die neue Fassung die frühere Transfer-Guide-Logik.
 
-## 2. Abschließende Transfer Summary
-Erst auf ausdrückliche Anforderung auf Schritt 9 alle Angaben über `payload()` an ein Backend senden. Die regelbasierten Status bleiben maßgeblich; die KI interpretiert die Freitexte, begründet die Einschätzung und individualisiert Handlungsoptionen. Widersprüche als Klärungsbedarf kennzeichnen, nicht stillschweigend umbewerten. Fehlende Angaben nicht erfinden. T3 ist bedingt notwendig. Keine künstliche Änderung der Lernziele, keine detaillierte Serious-Game-Konzeption. Die Ergebnisseite soll prägnant bleiben: Gesamteinschätzung zuerst, danach T1–T5 mit Begründung, Anknüpfungspunkten, Handlungsoptionen und gegebenenfalls offenen Fragen, abschließend priorisierte nächste Schritte. Keine vollständige Wiederholung der Eingaben. PDF-Druck und manuellen KI-Export erhalten; KI-Ergebnis in Druckansicht aufnehmen.
+## Zweck
 
-## 3. Schnittstellenvorschlag (noch nicht implementiert)
-- POST /api/polish: {text, field} -> {text}; nur sprachliche Bearbeitung.
-- POST /api/transfer-summary: bestehendes Objekt aus payload() -> {overall: string, conditions: [{id, rationale, strengths, actions, openQuestions}], nextSteps: [string]}. Status weiterhin aus status() im Frontend anzeigen. IDs T1 bis T5 validieren.
-- Optional POST /api/transcribe: Audio -> {text}, falls Browser-Diktat ersetzt wird.
-- Anbieter, Modell, Authentifizierung und Hosting sind noch festzulegen. API-Schlüssel ausschließlich serverseitig. Eingaben als Daten behandeln, nicht als Anweisungen. Ausgaben validieren und als Text rendern (kein ungeprüftes HTML). Fehler, Ladezustände und erneute Auswertung nach Änderungen berücksichtigen.
+Erste Orientierung, ob ein Modul oder Teilbereich Anknüpfungspunkte für ein digitales simulationsbasiertes SMiLeH-Planspiel bietet. Keine endgültige Eignungsbewertung, kein Design-Workshop und keine lange didaktische Beratung. Die fünf Transferbedingungen sind noch zu validierende Kandidaten aus dem übergebenen Framework.
 
-## 4. Datenschutz und Abnahme
-Vor externer Verarbeitung transparent informieren; keine personenbezogenen Studierendendaten verlangen. Freigegebenen KI-Dienst, Aufbewahrung, Zugriffsschutz und Löschkonzept mit Hochschule klären. Lokale Speicherung und Reset-Funktion prüfen. Testfälle: alle Bedingungen erfüllt; T3 nicht erforderlich; T3 erforderlich aber nicht erfüllt; unbeantwortete Fragen; Widerspruch zwischen Freitext und Auswahl; optionale Zusatzangaben; Diktat verweigert; KI-Dienst nicht verfügbar; PDF und Export. Bei Änderungen des Lehrkontexts vorherige KI-Auswertung als veraltet markieren. Keine echten Befragungsrohdaten sind für die technische Übergabe erforderlich.
+## Gemeinsames Schema
+
+`framework.mjs` enthält Definitionen und Antwortmöglichkeiten für T1–T5, die Feldklassifizierung `ai`, die Datenpositivliste und den festen KI-Auftrag. Keine automatische Ausnahme für T3; keine additive Punktzahl oder Eignungsschwelle. Die Auswahlantworten bleiben maßgeblich für die angezeigten Einzelstatus, konkrete Widersprüche werden im Kurztext benannt.
+
+## Schnittstelle
+
+POST `/api/transfer-summary`
+
+Eingabe: `{version, context, conditions:[{id, answer, note}]}`. Das Backend akzeptiert nur die aktuelle Version, fünf eindeutige IDs T1–T5 und bekannte Antwortwerte. Unmarkierte Metadaten und zusätzliche Kontextfelder werden entfernt.
+
+Ausgabe: `{conditions:[{id, status, rationale}], overall}`. Status stammen serverseitig aus den Auswahlantworten, nicht aus Modellbehauptungen. `rationale` höchstens 220 Zeichen pro Bedingung, `overall` höchstens 550 Zeichen. Die KI erhält feste fachliche Definitionen und nur die bereinigten Antworten. Ihr Auftrag verlangt höchstens etwa 200 Wörter insgesamt.
+
+Die Auswertung erfolgt ausschließlich auf ausdrückliche Anforderung. Die Vorschau und der manuelle Export nutzen dieselbe Datenpositivliste. Markierte Zusatzangaben sind enthalten. Modulname, Hochschule und Testbestätigung bleiben lokal. Geänderte übermittlungsrelevante Angaben machen frühere Ergebnisse ungültig. Textausgaben werden escaped, niemals als ausführbares HTML eingesetzt.
+
+## Texteingabe
+
+Die Eingabe erfolgt ausschließlich per Tastatur. Eine Diktierfunktion oder sprachliche KI-Glättung ist nicht enthalten. Während des Fragebogens erfolgt keine inhaltliche KI-Beratung.
+
+## Betrieb
+
+GWDG-Schlüssel und Modell-ID ausschließlich in lokaler `.env` beziehungsweise späterer Serverkonfiguration. Node.js 22 oder neuer. Statische Dateien werden nur über eine feste Positivliste ausgeliefert. `.env` und Serverquelltext sind nicht abrufbar.
+
+Datenschutzerklärung und gegebenenfalls erforderliche Einwilligungen fehlen noch. Der sichtbare erste Schritt enthält lediglich einen explizit gekennzeichneten lokalen Testhinweis. Vor öffentlichem Betrieb sind Datenschutz, Zugangsschutz, Limits und Hosting gesondert einzurichten.

@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+#Ab hier meine Einträge
+# Lokale Konfiguration mit API-Schlüssel
+.env
+.env.*
+!.env.example
